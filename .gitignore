@@ -13,3 +13,4 @@ venv/
 terraform.tfvars
 .DS_Store
 .vscode/
+validation-*/

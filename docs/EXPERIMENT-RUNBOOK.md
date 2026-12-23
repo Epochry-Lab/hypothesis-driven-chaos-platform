@@ -478,3 +478,43 @@ terraform -chdir="$HOME/hypothesis-driven-chaos-platform/infrastructure/terrafor
 ```
 
 Confirm EC2 instances and attached EBS volumes are terminated. Keep the raw evidence and billing export; delete credentials and temporary public security-group rules.
+
+## 21. Fast automated campaign
+
+The fastest bounded campaign command runs five repetitions of the four safer primitives and records every API response and health sample:
+
+```bash
+python scripts/run_live_campaign.py \
+  --controller-url "http://$SERVER_PUBLIC:30080" \
+  --probe-url "http://$SERVER_PUBLIC:30800/health" \
+  --kubectl "ssh $SSH_OPTIONS -i $SSH_KEY ubuntu@$SERVER_PUBLIC sudo k3s kubectl" \
+  --faults pod_kill,cpu_pressure,disk_pressure,clock_skew \
+  --runs 5 \
+  --duration 10 \
+  --output "$HOME/chaos-results/fast-campaign"
+```
+
+The runner refuses latency, packet loss, DNS failure and gray-node faults unless `--allow-node-faults` is supplied. Those primitives manipulate a host-network worker and must only run after proving that worker contains exclusively the designated canary cohort.
+
+Analyze the generated request samples:
+
+```bash
+python scripts/analyze_campaign.py \
+  "$HOME/chaos-results/fast-campaign/campaign.csv" \
+  --output "$HOME/chaos-results/fast-campaign/campaign-summary.json"
+```
+
+Measure controller-failure cleanup with 100 ms polling:
+
+```bash
+python scripts/measure_controller_failure.py \
+  --controller-url "http://$SERVER_PUBLIC:30080" \
+  --kubectl "ssh $SSH_OPTIONS -i $SSH_KEY ubuntu@$SERVER_PUBLIC sudo k3s kubectl" \
+  --output "$HOME/chaos-results/controller-failure-timed"
+```
+
+Run TLC:
+
+```bash
+python scripts/run_tlc.py "$HOME/chaos-results/tlc"
+```

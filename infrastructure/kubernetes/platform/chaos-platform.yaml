@@ -42,7 +42,20 @@ spec:
             - {name: PROMETHEUS_URL, value: "http://prometheus.monitoring:9090"}
             - {name: CHAOS_WORKER_URL, value: "http://chaos-worker:8081"}
             - {name: CHAOS_WATCHDOG_URL, value: "http://chaos-watchdog:8082"}
+            - {name: CHAOS_STORE, value: "/data/experiments.json"}
+          volumeMounts: [{name: experiment-data, mountPath: /data}]
           readinessProbe: {httpGet: {path: /health, port: 8080}, periodSeconds: 3}
+      volumes:
+        - name: experiment-data
+          persistentVolumeClaim: {claimName: chaos-experiment-data}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: chaos-experiment-data, namespace: chaos-system}
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests: {storage: 1Gi}
 ---
 apiVersion: v1
 kind: Service

@@ -77,7 +77,12 @@ class FaultExecutor:
         if fault.fault_type == "dns_failure":
             return ["iptables", "-I", "OUTPUT", "-p", "udp", "--dport", "53", "-j", "DROP"], ["iptables", "-D", "OUTPUT", "-p", "udp", "--dport", "53", "-j", "DROP"]
         if fault.fault_type == "cpu_pressure":
-            return ["stress-ng", "--cpu", str(int(p.get("workers", 1))), "--timeout", f"{fault.duration_seconds}s"], []
+            workers = int(p.get("workers", 1))
+            return [
+                "sh",
+                "-c",
+                f"stress-ng --cpu {workers} --timeout {fault.duration_seconds}s >/tmp/chaos-{fault.fault_id}.log 2>&1 &",
+            ], ["rm", "-f", f"/tmp/chaos-{fault.fault_id}.log"]
         if fault.fault_type == "disk_pressure":
             size = min(int(p.get("megabytes", 128)), 512)
             path = f"/tmp/chaos-{fault.fault_id}.bin"
