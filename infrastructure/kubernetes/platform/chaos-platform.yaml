@@ -11,8 +11,11 @@ kind: ClusterRole
 metadata: {name: chaos-agent}
 rules:
   - apiGroups: [""]
-    resources: ["pods", "pods/log", "nodes"]
+    resources: ["pods", "pods/log", "nodes", "endpoints"]
     verbs: ["get", "list", "watch", "delete"]
+  - apiGroups: ["discovery.k8s.io"]
+    resources: ["endpointslices"]
+    verbs: ["get", "list", "watch"]
   - apiGroups: ["apps"]
     resources: ["deployments", "daemonsets"]
     verbs: ["get", "list", "watch"]
@@ -74,6 +77,7 @@ spec:
   template:
     metadata: {labels: {app: chaos-watchdog}}
     spec:
+      serviceAccountName: chaos-agent
       containers:
         - name: watchdog
           image: chaos-platform:v1

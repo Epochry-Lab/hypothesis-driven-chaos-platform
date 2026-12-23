@@ -6,6 +6,8 @@ import requests
 from fastapi import FastAPI
 from pydantic import BaseModel
 
+from chaos_platform.worker_endpoints import cleanup_fault
+
 
 class Registration(BaseModel):
     experiment_id: str
@@ -27,10 +29,7 @@ class Watchdog:
 
     def cleanup(self, item: Registration) -> None:
         for fault_id in item.fault_ids:
-            try:
-                requests.delete(f"{self.worker_url}/faults/{fault_id}", timeout=2)
-            except requests.RequestException:
-                continue
+            cleanup_fault(self.worker_url, fault_id)
         with self.lock:
             self.registrations.pop(item.experiment_id, None)
 

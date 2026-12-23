@@ -9,6 +9,7 @@ from chaos_platform.metrics import ABORTS, ACTIVE_EXPERIMENTS, ACTIVE_FAULTS, BL
 from chaos_platform.models import ExperimentRecord, ExperimentSpec, ExperimentState
 from chaos_platform.prometheus import MetricUnavailable, PrometheusClient
 from chaos_platform.store import ExperimentStore
+from chaos_platform.worker_endpoints import cleanup_fault
 
 
 class AdmissionRejected(RuntimeError):
@@ -149,11 +150,7 @@ class ChaosController:
         started = time.monotonic()
         failures: list[str] = []
         for target in record.spec.fault.targets:
-            try:
-                response = requests.delete(f"{self.worker_url}/faults/{record.id}:{target}", timeout=3)
-                response.raise_for_status()
-            except requests.RequestException as error:
-                failures.append(str(error))
+            failures.extend(cleanup_fault(self.worker_url, f"{record.id}:{target}", timeout=3))
         try:
             requests.delete(f"{self.watchdog_url}/registrations/{record.id}", timeout=2).raise_for_status()
         except requests.RequestException as error:

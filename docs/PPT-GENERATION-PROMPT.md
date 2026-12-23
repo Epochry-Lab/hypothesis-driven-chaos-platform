@@ -238,6 +238,17 @@ Chosen compromise:
 
 ## Required slide sequence
 
+The presentation must explain the complete end-to-end architecture, not only list components. It must show these editable flows:
+
+1. AWS physical deployment: Region -> two Availability Zones -> public subnets -> EC2/K3s nodes -> encrypted EBS.
+2. Kubernetes logical architecture: `online-boutique`, `monitoring`, and `chaos-system` namespaces.
+3. User request flow through the e-commerce services.
+4. Experiment flow from dashboard/API to controller, Prometheus admission, watchdog lease, worker injection, cleanup, and verification.
+5. Monitoring flow from service metrics to Prometheus to Grafana, and traces through OpenTelemetry Collector to Jaeger.
+6. Hidden-fault flow showing controller deletion, expired lease, all-worker EndpointSlice cleanup, local deadline, replacement controller, and persistent history.
+
+Include one slide or appendix table explaining the role of every major tool: Terraform, AWS CLI, CloudShell, EC2, VPC, Security Groups, EBS, Docker, containerd, K3s, FastAPI, PostgreSQL, Redis, Prometheus, kube-state-metrics, Grafana, OpenTelemetry, Jaeger, `tc netem`, `stress-ng`, iptables, TLA+/TLC, and Python unittest.
+
 ### Slide 1 — Title
 
 Include title, team placeholders, course placeholder, repository URL, and a dashboard screenshot placeholder.
