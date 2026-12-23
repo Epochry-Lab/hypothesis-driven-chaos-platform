@@ -3,16 +3,15 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy.orm import Session
+from prometheus_fastapi_instrumentator import Instrumentator
 
 from app.database import Base, engine, get_db
-from app import models
-from app import schemas
-from app import service
+from app import models, schemas, service
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Create tables if they do not already exist.
+    # Create database tables if they do not already exist.
     Base.metadata.create_all(bind=engine)
     yield
 
@@ -23,6 +22,9 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan
 )
+
+# Prometheus metrics instrumentation
+Instrumentator().instrument(app).expose(app)
 
 
 @app.get("/health")

@@ -1,7 +1,9 @@
 
 from fastapi import FastAPI
+from prometheus_fastapi_instrumentator import Instrumentator
 
 from app import schemas, service
+
 
 app = FastAPI(
     title="Fraud Detection Service",
@@ -9,10 +11,16 @@ app = FastAPI(
     version="1.0.0"
 )
 
+# Prometheus metrics instrumentation
+Instrumentator().instrument(app).expose(app)
+
 
 @app.get("/health")
 def health():
-    return {"status": "healthy", "service": "fraud-detection"}
+    return {
+        "status": "healthy",
+        "service": "fraud-detection"
+    }
 
 
 @app.post(

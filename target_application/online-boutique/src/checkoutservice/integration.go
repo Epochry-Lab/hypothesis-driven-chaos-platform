@@ -1,4 +1,3 @@
-
 package main
 
 import (
@@ -9,6 +8,7 @@ import (
 	"io"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 
@@ -30,18 +30,21 @@ type reservationResponse struct {
 }
 
 type fraudRequest struct {
-	OrderID         string  `json:"order_id"`
-	UserID          string  `json:"user_id"`
-	TotalAmount     float64 `json:"total_amount"`
-	PaymentMethod   string  `json:"payment_method"`
-	ShippingCountry string  `json:"shipping_country,omitempty"`
+	OrderID             string  `json:"order_id"`
+	UserID              string  `json:"user_id"`
+	TotalAmount         float64 `json:"total_amount"`
+	PaymentMethod       string  `json:"payment_method"`
+	BillingCountry      string  `json:"billing_country,omitempty"`
+	ShippingCountry     string  `json:"shipping_country,omitempty"`
+	AccountAgeDays      *int    `json:"account_age_days,omitempty"`
+	PreviousChargebacks *int    `json:"previous_chargebacks,omitempty"`
 }
 
 type fraudResponse struct {
-	OrderID  string   `json:"order_id"`
-	RiskScore float64 `json:"risk_score"`
-	Decision string   `json:"decision"`
-	Reasons  []string `json:"reasons"`
+	OrderID   string   `json:"order_id"`
+	RiskScore float64  `json:"risk_score"`
+	Decision  string   `json:"decision"`
+	Reasons   []string `json:"reasons"`
 }
 
 func serviceURL(envName, defaultURL string) string {
@@ -186,17 +189,46 @@ func checkFraud(
 	totalAmount float64,
 	shippingCountry string,
 ) (*fraudResponse, error) {
+
 	baseURL := serviceURL(
 		"FRAUD_SERVICE_URL",
 		"http://localhost:8010",
 	)
 
+	var accountAgeDays *int
+	var previousChargebacks *int
+
+	if value := os.Getenv("FRAUD_TEST_ACCOUNT_AGE_DAYS"); value != "" {
+		age, err := strconv.Atoi(value)
+		if err != nil || age < 0 {
+			return nil, fmt.Errorf("invalid FRAUD_TEST_ACCOUNT_AGE_DAYS")
+		}
+		accountAgeDays = &age
+	}
+
+	if value := os.Getenv("FRAUD_TEST_PREVIOUS_CHARGEBACKS"); value != "" {
+		chargebacks, err := strconv.Atoi(value)
+		if err != nil || chargebacks < 0 {
+			return nil, fmt.Errorf("invalid FRAUD_TEST_PREVIOUS_CHARGEBACKS")
+		}
+		previousChargebacks = &chargebacks
+	}
+
+	billingCountry := shippingCountry
+
+	if value := os.Getenv("FRAUD_TEST_BILLING_COUNTRY"); value != "" {
+	  billingCountry = value
+	}
+
 	request := fraudRequest{
-		OrderID:         orderID,
-		UserID:          userID,
-		TotalAmount:     totalAmount,
-		PaymentMethod:   "credit_card",
-		ShippingCountry: shippingCountry,
+		OrderID:             orderID,
+		UserID:              userID,
+		TotalAmount:         totalAmount,
+		PaymentMethod:       "credit_card",
+		ShippingCountry:     shippingCountry,
+		BillingCountry:      billingCountry,
+		AccountAgeDays:      accountAgeDays,
+		PreviousChargebacks: previousChargebacks,
 	}
 
 	var response fraudResponse
@@ -207,6 +239,7 @@ func checkFraud(
 		request,
 		&response,
 	)
+
 	if err != nil {
 		return nil, fmt.Errorf("fraud service request failed: %w", err)
 	}
