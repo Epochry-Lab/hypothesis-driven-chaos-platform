@@ -2,5 +2,6 @@
 package_update: true
 packages: [curl]
 runcmd:
+  - until curl -ksf --connect-timeout 3 '${server_url}/cacerts' >/dev/null; do sleep 5; done
   - curl -sfL https://get.k3s.io | K3S_URL='${server_url}' K3S_TOKEN='${token}' sh -
 

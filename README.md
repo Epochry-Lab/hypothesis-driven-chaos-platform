@@ -48,3 +48,5 @@ Destroy the environment immediately after the campaign:
 ## Evidence
 
 Numeric SLOs, sizing and the failure model are in [docs/requirements.md](docs/requirements.md). Campaign procedure and weakness evidence are in [docs/campaign.md](docs/campaign.md). AWS results, three discovered weaknesses, traces and actual billing evidence must be collected from real runs; this repository does not fabricate those measurements.
+
+Use [docs/EXPERIMENT-RUNBOOK.md](docs/EXPERIMENT-RUNBOOK.md) for the exact live campaign commands, output filenames, screenshots, hidden-fault proof, cost evidence, weakness fixes and reruns. Track completeness with [docs/evidence-checklist.md](docs/evidence-checklist.md), write the submission from [docs/final-report-template.md](docs/final-report-template.md), and rehearse with [docs/viva-runbook.md](docs/viva-runbook.md).

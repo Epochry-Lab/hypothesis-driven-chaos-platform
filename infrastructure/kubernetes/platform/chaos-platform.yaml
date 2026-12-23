@@ -35,8 +35,8 @@ spec:
       serviceAccountName: chaos-agent
       containers:
         - name: controller
-          image: ghcr.io/epochry-lab/chaos-platform:latest
-          imagePullPolicy: Always
+          image: chaos-platform:v1
+          imagePullPolicy: Never
           ports: [{containerPort: 8080}]
           env:
             - {name: PROMETHEUS_URL, value: "http://prometheus.monitoring:9090"}
@@ -48,8 +48,9 @@ apiVersion: v1
 kind: Service
 metadata: {name: chaos-controller, namespace: chaos-system}
 spec:
+  type: NodePort
   selector: {app: chaos-controller}
-  ports: [{port: 8080, targetPort: 8080}]
+  ports: [{port: 8080, targetPort: 8080, nodePort: 30080}]
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -62,7 +63,8 @@ spec:
     spec:
       containers:
         - name: watchdog
-          image: ghcr.io/epochry-lab/chaos-platform:latest
+          image: chaos-platform:v1
+          imagePullPolicy: Never
           command: ["uvicorn", "chaos_platform.watchdog:app", "--host", "0.0.0.0", "--port", "8082"]
           ports: [{containerPort: 8082}]
           env: [{name: CHAOS_WORKER_URL, value: "http://chaos-worker:8081"}]
@@ -86,7 +88,8 @@ spec:
       hostNetwork: true
       containers:
         - name: worker
-          image: ghcr.io/epochry-lab/chaos-platform:latest
+          image: chaos-platform:v1
+          imagePullPolicy: Never
           command: ["uvicorn", "chaos_platform.worker:app", "--host", "0.0.0.0", "--port", "8081"]
           securityContext: {privileged: true}
           env:
@@ -106,6 +109,7 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata: {name: chaos-dashboard, namespace: chaos-system}
 spec:
+  ingressClassName: traefik
   rules:
     - http:
         paths:

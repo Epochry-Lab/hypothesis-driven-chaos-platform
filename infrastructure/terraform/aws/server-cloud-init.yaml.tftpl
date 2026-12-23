@@ -2,5 +2,5 @@
 package_update: true
 packages: [curl]
 runcmd:
-  - curl -sfL https://get.k3s.io | K3S_TOKEN='${token}' sh -s - server --write-kubeconfig-mode 600 --tls-san $(curl -s http://169.254.169.254/latest/meta-data/public-ipv4 || true)
+  - curl -sfL https://get.k3s.io | K3S_TOKEN='${token}' sh -s - server --write-kubeconfig-mode 600 --cluster-cidr 10.52.0.0/16 --service-cidr 10.53.0.0/16
 

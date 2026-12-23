@@ -20,9 +20,9 @@ variable "allowed_cidr" {
 }
 
 variable "instance_type" {
-  description = "t3.medium is the minimum recommended size for each short-lived campaign node."
+  description = "Use an x86 type with at least 4 GiB RAM per node; verify account eligibility and pricing."
   type        = string
-  default     = "t3.medium"
+  default     = "m7i-flex.large"
 }
 
 variable "root_volume_gib" {

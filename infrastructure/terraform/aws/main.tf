@@ -21,7 +21,7 @@ resource "random_password" "k3s_token" {
 }
 
 resource "aws_vpc" "this" {
-  cidr_block           = "10.42.0.0/16"
+  cidr_block           = "10.60.0.0/16"
   enable_dns_hostnames = true
   tags = { Name = var.project_name }
 }
@@ -80,6 +80,13 @@ resource "aws_security_group" "k3s" {
     cidr_blocks = [var.allowed_cidr]
   }
   ingress {
+    description = "Chaos dashboard from operator"
+    protocol    = "tcp"
+    from_port   = 30080
+    to_port     = 30080
+    cidr_blocks = [var.allowed_cidr]
+  }
+  ingress {
     description = "K3s internal traffic"
     protocol    = "-1"
     from_port   = 0
@@ -117,6 +124,7 @@ resource "aws_instance" "server" {
 }
 
 resource "aws_instance" "worker" {
+  depends_on = [aws_instance.server]
   ami                    = data.aws_ami.ubuntu.id
   instance_type          = var.instance_type
   key_name               = var.key_name
