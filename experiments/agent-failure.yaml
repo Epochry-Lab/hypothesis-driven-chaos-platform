@@ -1,0 +1,5 @@
+name: controller-failure-safety
+hypothesis:
+  - {metric: active_fault_age, comparison: lt, threshold: 10, query: "max(chaos_active_fault_age_seconds)"}
+blast_radius: {maximum_user_percentage: 5, measured_user_percentage: 5, selector: {chaos.epochry.io/eligible: "true", chaos.epochry.io/cohort: canary}}
+fault: {type: latency, duration_seconds: 8, targets: [inventory-canary], parameters: {delay_ms: 500, interface: eth0, kill_controller_after_seconds: 2}}

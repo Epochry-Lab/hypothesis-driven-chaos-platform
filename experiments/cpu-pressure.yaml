@@ -1,0 +1,6 @@
+name: recommendation-cpu-pressure
+hypothesis:
+  - {metric: checkout_p99, comparison: lt, threshold: 2, query: "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket{service=\"checkoutservice\"}[30s])))"}
+blast_radius: {maximum_user_percentage: 5, measured_user_percentage: 5, selector: {chaos.epochry.io/eligible: "true", chaos.epochry.io/cohort: canary}}
+fault: {type: cpu_pressure, duration_seconds: 30, targets: [recommendation-canary], parameters: {workers: 1}}
+

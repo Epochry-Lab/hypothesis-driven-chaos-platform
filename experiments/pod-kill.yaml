@@ -1,0 +1,17 @@
+name: checkout-pod-kill
+hypothesis: &hypothesis
+  - metric: checkout_availability
+    comparison: gte
+    threshold: 0.99
+    query: sum(rate(http_requests_total{service="checkoutservice",status!~"5.."}[30s])) / sum(rate(http_requests_total{service="checkoutservice"}[30s]))
+blast_radius: &blast
+  maximum_user_percentage: 5
+  measured_user_percentage: 5
+  selector: {chaos.epochry.io/eligible: "true", chaos.epochry.io/cohort: canary}
+fault:
+  type: pod_kill
+  duration_seconds: 30
+  targets: [checkoutservice-canary]
+  parameters: {namespace: online-boutique}
+abort: &abort {slo_target: 0.999, burn_rate_threshold: 14.4, poll_interval_seconds: 1, cleanup_timeout_seconds: 8}
+

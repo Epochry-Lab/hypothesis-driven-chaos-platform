@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Chaos Control</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121c30;--line:#26354f;--accent:#50e3c2;--danger:#ff647c}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e8eef8;font:14px system-ui}
+    header,main{max-width:1100px;margin:auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+    .value{font-size:28px;font-weight:700;color:var(--accent)}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line)}
+    button{background:var(--danger);border:0;border-radius:6px;color:white;padding:8px 12px;cursor:pointer}.safe{color:var(--accent)}.bad{color:var(--danger)}
+  </style>
+</head>
+<body><header><div><h1>Chaos Control</h1><div>Hypothesis-driven experiments with fail-safe cleanup</div></div><button onclick="load()">Refresh</button></header>
+<main><section class="grid"><div class="card"><div>Controller</div><div class="value" id="health">...</div></div><div class="card"><div>Blast-radius ceiling</div><div class="value">5%</div></div><div class="card"><div>Abort target</div><div class="value">≤ 10 s</div></div><div class="card"><div>Experiments</div><div class="value" id="count">0</div></div></section>
+<section class="card" style="margin-top:16px"><h2>Experiment history</h2><table><thead><tr><th>Name</th><th>Fault</th><th>State</th><th>Users</th><th>Action</th></tr></thead><tbody id="rows"></tbody></table></section></main>
+<script>
+async function load(){try{const h=await fetch('/health').then(r=>r.json());document.querySelector('#health').textContent=h.status;document.querySelector('#health').className='value safe';const items=await fetch('/api/experiments').then(r=>r.json());document.querySelector('#count').textContent=items.length;document.querySelector('#rows').innerHTML=items.map(x=>`<tr><td>${x.spec.name}</td><td>${x.spec.fault.type}</td><td class="${x.state==='completed'?'safe':x.state==='failed_safe'?'bad':''}">${x.state}</td><td>${x.spec.blast_radius.measured_user_percentage}%</td><td>${['running','armed'].includes(x.state)?`<button onclick="abort('${x.id}')">Abort</button>`:''}</td></tr>`).join('')}catch(e){document.querySelector('#health').textContent='offline';document.querySelector('#health').className='value bad'}}
+async function abort(id){await fetch(`/api/experiments/${id}/abort`,{method:'POST'});load()}load();setInterval(load,3000)
+</script></body></html>
+

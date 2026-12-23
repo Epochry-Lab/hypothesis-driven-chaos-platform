@@ -1,0 +1,7 @@
+name: inventory-network-latency
+hypothesis:
+  - {metric: checkout_p99, comparison: lt, threshold: 2, query: "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket{service=\"checkoutservice\"}[30s])))"}
+blast_radius: {maximum_user_percentage: 5, measured_user_percentage: 5, selector: {chaos.epochry.io/eligible: "true", chaos.epochry.io/cohort: canary}}
+fault: {type: latency, duration_seconds: 45, targets: [inventory-canary], parameters: {delay_ms: 500, interface: eth0}}
+abort: {slo_target: 0.999, burn_rate_threshold: 14.4, poll_interval_seconds: 1, cleanup_timeout_seconds: 8}
+
